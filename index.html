@@ -65,6 +65,11 @@ footer,footer p,footer a{color:var(--ink)!important}
 .themes li{border-bottom:1px solid var(--rule)}
 .themes button{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;text-align:left;border:0;border-radius:0;padding:20px 4px}
 .themes button:disabled{opacity:.75}
+.obs{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px}
+#obsBtn{width:100%;border:0}
+#obsBtn[aria-expanded=false]{min-height:96px}
+#comment{margin:8px 8px 4px}
+.memo{border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
 </style>
 </head>
 <body>
@@ -105,11 +110,16 @@ footer,footer p,footer a{color:var(--ink)!important}
     </div>
     <div class="sheet">
       <h2>鑑賞とふりかえり</h2>
-      <p id="comment" aria-live="polite"></p>
+      <div class="obs">
+        <button type="button" id="obsBtn" aria-expanded="false" aria-controls="comment">👁 タップすると観察コメントを表示します</button>
+        <p id="comment" aria-live="polite" hidden></p>
+      </div>
+      <div class="memo">
       <p>記入は任意です。キーボードのマイクから音声でも入力できます。</p>
       <label>なんで？（そこに置いた理由）<textarea id="why" rows="2" maxlength="500"></textarea></label>
       <label>だれのため？（届けたい相手）<textarea id="who" rows="2" maxlength="500"></textarea></label>
       <label>どうならべる？（次に試したいこと）<textarea id="how" rows="2" maxlength="500"></textarea></label>
+      </div>
       <div class="row"><button id="png">🖼 画像を保存</button><button id="clear">器を空にする</button></div>
     </div>
   </section>
@@ -121,7 +131,7 @@ footer,footer p,footer a{color:var(--ink)!important}
     <li>季節の扉を開き、題材を選びます。「冬」の「おせち（1段重）」では、料理をタップして器に置きます。</li>
     <li>ドラッグで動かし、選ぶと下のバーでサイズ・回転・重なりを変えられます。</li>
     <li>仕切りはならべ方のヒントです。どこに置いてもかまいません。</li>
-    <li>観察コメントを読み、「なんで？」をメモしてみましょう。点数はありません。</li>
+    <li>観察コメントは、枠をタップすると表示されます。「なんで？」のメモも残せます。点数はありません。</li>
   </ol>
   <p>キーボード：Tabで料理を選び、Enterで決定、矢印で移動、Deleteで削除。</p>
   <p>ホーム画面への追加：iPhoneはSafariの共有ボタンから「ホーム画面に追加」。</p>
@@ -323,7 +333,15 @@ document.addEventListener('DOMContentLoaded', () => {
     winter: [{n:'おせち（1段重）', status:'開く ▶', play:true}, {n:'冬の箱詰め', status:'準備中'}, {n:'バレンタイン', status:'追加予定'}]
   };
   let season = 'winter';
-  const view = id => { ['home','list','play'].forEach(v => { const e = $('#'+v); if (e) e.hidden = v !== id; }); scrollTo(0,0); };
+  const setObs = open => {
+    const b = $('#obsBtn'), t = $('#comment');
+    if (!b || !t) return;
+    t.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.textContent = open ? '✕ 観察コメントを隠す' : '👁 タップすると観察コメントを表示します';
+  };
+  on('#obsBtn','click', () => { const t = $('#comment'); if (t) setObs(t.hidden); });
+  const view = id => { setObs(false); ['home','list','play'].forEach(v => { const e = $('#'+v); if (e) e.hidden = v !== id; }); scrollTo(0,0); };
   function showList(id) {
     const s = SEASONS.find(v => v.id === id), ul = $('#themes'), title = $('#listTitle');
     if (!s || !ul || !title) return;

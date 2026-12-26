@@ -1,5 +1,5 @@
 const PREFIX = 'katachi-to-iroto-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

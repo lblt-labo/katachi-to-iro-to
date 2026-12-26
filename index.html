@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>かたちといろと</title>
+<meta name="description" content="かざってならべて、「なんで？」をみつけるアプリ">
+<meta property="og:type" content="website">
+<meta property="og:title" content="かたちといろと">
+<meta property="og:description" content="かざってならべて、「なんで？」をみつけるアプリ">
+<!-- 公開時、og:image と twitter:image は https:// から始まる絶対URLを推奨 -->
+<meta property="og:image" content="./ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="かたちといろと">
+<meta name="twitter:description" content="かざってならべて、「なんで？」をみつけるアプリ">
+<meta name="twitter:image" content="./ogp.png">
+<meta name="theme-color" content="#dce6d6">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{--bg:#dce6d6;--card:#f8faf4;--ink:#243027;--line:#4d604f;--acc:#2f5d62;--on:#fff;--f:'BIZ UDPGothic','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',sans-serif}
+[data-theme=dark]{--bg:#19211b;--card:#26312a;--ink:#f2f5ee;--line:#a9bcaa;--acc:#f0d58a;--on:#1c1a10;color-scheme:dark}
+[data-font=mincho]{--f:'BIZ UDPMincho','Hiragino Mincho ProN','Yu Mincho','MS PMincho',serif}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:600px;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.6}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{min-width:44px;min-height:44px;padding:4px 10px;border:2px solid var(--line);border-radius:14px 12px 16px 12px;background:var(--card);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+button[aria-pressed=true]::before{content:"✓ "}
+button:disabled{opacity:.55;border-style:dashed;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;gap:6px;align-items:center;padding:8px 0}
+h1{flex:1;font-size:1.25rem;margin:0;line-height:1.3}
+h1 small{display:block;font-size:.7rem;font-weight:normal}
+h2{font-size:1.1rem}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.doors button{aspect-ratio:4/5;font-size:1.05rem;border-width:3px;border-radius:20px 20px 12px 12px}
+.doors b{display:block;font-size:3rem}
+#svg{width:100%;display:block;touch-action:none;user-select:none}
+#parts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#parts button{font-size:.8rem;padding:4px}
+#parts svg{display:block;width:44px;height:36px;margin:auto}
+#bar{position:sticky;bottom:env(safe-area-inset-bottom);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;z-index:2}
+#bar .row{margin:4px 0 0;gap:4px}
+.sheet,dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:14px}
+dialog{width:min(92vw,480px);max-height:85vh}
+dialog::backdrop{background:#0008}
+textarea,input{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px;min-height:44px}
+label{display:block;margin-top:10px}
+#lock{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px;gap:10px}
+#pwa{position:fixed;left:8px;right:8px;bottom:env(safe-area-inset-bottom);max-width:580px;margin:auto;z-index:10;transform:translateY(150%);visibility:hidden;transition:.4s}
+#pwa.show{transform:none;visibility:visible}
+#toast{position:fixed;top:40%;left:10%;right:10%;z-index:30;text-align:center;pointer-events:none}
+#toast:empty{display:none}
+footer,footer p,footer a{color:var(--ink)!important}
+@media(prefers-reduced-motion:reduce){#pwa{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>かたちといろと<small>かざってならべて、「なんで？」をみつけるアプリ</small></h1>
+  <button id="helpBtn">？<br><small>使い方</small></button>
+  <button id="setBtn">⚙<br><small>設定</small></button>
+</header>
+<main>
+  <section id="home">
+    <h2>どの扉をあける？</h2>
+    <div class="doors">
+      <button disabled><b aria-hidden="true">🌸</b>春<br>お花見弁当<br>（準備中）</button>
+      <button disabled><b aria-hidden="true">🍨</b>夏<br>パフェ<br>（準備中）</button>
+      <button disabled><b aria-hidden="true">🌕</b>秋<br>お月見だんご<br>（準備中）</button>
+      <button id="winter"><b aria-hidden="true">❄️</b>冬<br>おせち（1段重）<br>あそべるよ ▶</button>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="row"><button id="back">◀ 扉へ</button><button id="undo">↩ 1つ戻す</button><button id="show">仕切りを表示</button></div>
+    <div class="row" id="guides" role="group" aria-label="仕切りの種類"></div>
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="group" aria-label="おせちの器">
+      <rect width="600" height="600" rx="48" fill="#3a1f1c"/>
+      <rect x="18" y="18" width="564" height="564" rx="34" fill="none" stroke="#d9b45b" stroke-width="5"/>
+      <rect x="40" y="40" width="520" height="520" rx="18" fill="#f3e3c3"/>
+      <g id="guide"></g><g id="layer"></g>
+    </svg>
+    <p>タップで追加、ドラッグで移動できます。</p>
+    <div id="parts"></div>
+    <div id="bar" hidden>
+      <div id="mean" aria-live="polite"></div>
+      <div class="row">
+        <button data-a="left">↺回転</button><button data-a="right">↻回転</button>
+        <button data-a="big">＋大</button><button data-a="small">－小</button>
+        <button data-a="front">前面へ</button><button data-a="rear">背面へ</button>
+        <button data-a="copy">複製</button><button data-a="del">削除</button><button data-a="undo">↩戻す</button>
+      </div>
+    </div>
+    <div class="sheet" style="margin-top:12px">
+      <h2>みて、かんじて、ふりかえる</h2>
+      <p id="comment" aria-live="polite"></p>
+      <p>書かなくてもOK。キーボードのマイクで声でも入力できます。</p>
+      <label>なんで？（どうしてそこにおいた？）<textarea id="why" rows="2" maxlength="500"></textarea></label>
+      <label>だれのため？（よろこんでほしい人は？）<textarea id="who" rows="2" maxlength="500"></textarea></label>
+      <label>どうならべる？（次にためしたいことは？）<textarea id="how" rows="2" maxlength="500"></textarea></label>
+      <div class="row"><button id="png">🖼 画像を保存</button><button id="clear">器を空にする</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="help" aria-label="使い方">
+  <h2>使い方</h2>
+  <ol>
+    <li>「冬」の扉をひらき、たべものをタップして器におきます。</li>
+    <li>ドラッグで動かし、選ぶと下のバーで回転・大きさ・重なりを変えられます。</li>
+    <li>仕切りはならべ方のヒントです。どこにおいても大丈夫。</li>
+    <li>観察コメントを読み、「なんで？」をメモしてみましょう。点数はありません。</li>
+  </ol>
+  <p>キーボード：Tabでたべものを選び、Enterで決定、矢印で移動、Deleteで削除。</p>
+  <p>ホーム画面への追加：iPhoneはSafariの共有ボタンから「ホーム画面に追加」。</p>
+  <form method="dialog"><button>とじる</button></form>
+</dialog>
+<dialog id="set" aria-label="設定">
+  <h2>設定</h2>
+  <div class="row"><button data-k="theme" data-v="light">ライトモード</button><button data-k="theme" data-v="dark">ダークモード</button></div>
+  <div class="row"><button data-k="font" data-v="gothic">ゴシック体</button><button data-k="font" data-v="mincho">明朝体</button></div>
+  <label>パスコード（数字4けた）<input id="newPass" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+  <p id="passState"></p>
+  <div class="row"><button id="passOn">設定・変更</button><button id="passOff">解除</button></div>
+  <div class="row"><button id="wipe">すべてのデータを消す</button></div>
+  <form method="dialog"><button>とじる</button></form>
+</dialog>
+<div id="lock" hidden role="dialog" aria-label="パスコード入力">
+  <label>パスコード<input id="pass" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+  <button id="unlock">ひらく</button>
+  <button id="forgot">忘れたとき（全データを消す）</button>
+</div>
+<div id="pwa" class="sheet">ホーム画面に追加してアプリとして使えます。
+  <div class="row"><button id="install">追加する</button><button id="later">とじる</button></div>
+</div>
+<div id="toast" class="sheet" role="status"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  const on = (s, ev, fn) => { const e = $(s); if (e) e.addEventListener(ev, fn); };
+  const KEY = 'katachi-to-iroto';
+
+  const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const p = (d, f, s = 'none', w = 0) => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const P = {
+    mame: {n:'黒豆', s:'まる', col:{こい:1}, area:2800, r:40, m:'まめに元気に働けるように',
+      g: c(0,0,30,'#2b2028') + p('M-17 -9Q-11 -21 3 -20','none','#b9a6bd',5)},
+    date: {n:'伊達巻', s:'まる', col:{あかるい:1}, area:6400, r:52, m:'学業成就・知識の象徴',
+      g: c(0,0,45,'#efb63e') + p('M0 0q10-8 14 4q0 18-20 14q-20-8-12-28q14-22 38-8q20 18 8 40q-16 24-48 12','none','#9a5a16',7)},
+    kama: {n:'紅白かまぼこ', s:'半円', col:{あか:.5, しろ:.5}, area:4600, r:60, m:'日の出・清らかさ',
+      g: p('M-55 25A55 55 0 0 1 55 25Z','#c32f45','#7c1f2e',3) + p('M-40 25A40 40 0 0 1 40 25Z','#fffdf6') + p('M-55 29H55','none','#a97c48',8)},
+    ebi: {n:'海老', s:'曲線', col:{あか:1}, area:5200, r:60, m:'腰が曲がるまで長生き',
+      g: p('M28 30C-48 48-60-38 16-32','none','#d94b2b',26) + p('M-24 24l12-20M-35-2l24-4M-18-30l8 22','none','#ffd1b8',5) + p('M24 30l26-16-6 18 10 16Z','#b92f22') + c(20,-34,4,'#222') + p('M24-40Q42-55 54-30','none','#b92f22',3)},
+    kuri: {n:'栗きんとん', s:'まる', col:{あかるい:1}, area:7000, r:55, m:'黄金・財運',
+      g: p('M-46 8C-52-22-24-30-12-42C8-54 22-30 40-24C60-6 48 34 18 38C-12 50-44 34-46 8Z','#f2c230','#a97910',3) + p('M-24 8q2-30 26-18q16 24-6 28q-16 2-20-10Z','#d9901c') + c(22,10,13,'#e8a621')},
+    namasu: {n:'なます', s:'線', col:{あか:.4, しろ:.6}, area:3600, r:55, m:'お祝いの水引',
+      g: [-22,-8,6,20].map((y,i) => p(`M-45 ${y}q22-16 45 0t45 0`,'none','#665c50',10) + p(`M-45 ${y}q22-16 45 0t45 0`,'none',i%2?'#e0562f':'#fffdf4',7)).join('')},
+    ha: {n:'葉もの', s:'葉', col:{みどり:1}, area:3900, r:55, m:'難を転ずる・彩り',
+      g: p('M-52 0Q0-52 52 0Q0 52-52 0Z','#34734a','#1d4a2d',3) + p('M-52 0H40M-18 0l18-18M-18 0l18 18M8 0l18-14M8 0l18 14','none','#d6ebc2',3)}
+  };
+  const G = {
+    none: ['仕切りなし', ''],
+    ta: ['田の字', 'M300 40V560M40 300H560'],
+    ichi: ['市松', 'M213 40V560M387 40V560M40 213H560M40 387H560'],
+    masu: ['手綱／升掛け', 'M40 300L300 40M40 560L560 40M300 560L560 300']
+  };
+
+  const fresh = () => ({theme:'light', font:'gothic', pass:'', pwaClosed:false, guide:'ta', show:true, items:[], memo:{why:'',who:'',how:''}});
+  let S = fresh(), sel = -1, drag = null, warned = false, timer;
+  const H = [];
+  const toast = t => { const e = $('#toast'); if (!e) return; e.textContent = t; clearTimeout(timer); timer = setTimeout(() => e.textContent = '', 3500); };
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    S = Object.assign(S, d);
+    S.items = (Array.isArray(S.items) ? S.items : []).filter(i => i && P[i.t] && [i.x,i.y,i.s,i.r].every(Number.isFinite));
+    S.memo = Object.assign(fresh().memo, S.memo);
+    if (!G[S.guide]) S.guide = 'ta';
+  } catch (e) { S = fresh(); }
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch (e) { if (!warned) toast('この端末に保存できません。閉じると消えます。'); warned = true; }
+  };
+  const snap = () => { H.push(JSON.stringify(S.items)); if (H.length > 50) H.shift(); };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const tf = i => `translate(${i.x} ${i.y}) rotate(${i.r}) scale(${i.s})`;
+
+  function observe() {
+    const a = S.items;
+    if (!a.length) return 'まずは、たべものをひとつおいてみよう。';
+    const shapes = {}, cols = {};
+    let total = 0, x = 0, y = 0;
+    a.forEach(i => {
+      const q = P[i.t], w = q.area * i.s * i.s;
+      shapes[q.s] = (shapes[q.s] || 0) + 1;
+      Object.entries(q.col).forEach(([k,v]) => cols[k] = (cols[k] || 0) + w * v);
+      total += w; x += i.x * w; y += i.y * w;
+    });
+    x /= total; y /= total;
+    const top = o => Object.keys(o).sort((m,n) => o[n] - o[m])[0];
+    const shape = Object.keys(shapes).length > 2 ? 'いろいろなかたちが出会っていて' : `「${top(shapes)}」のかたちがよく見えて`;
+    const side = [x < 250 ? '左' : x > 350 ? '右' : '', y < 250 ? '上' : y > 350 ? '下' : ''].join('');
+    const spread = a.reduce((n,i) => n + Math.hypot(i.x-x, i.y-y), 0) / a.length;
+    const dens = a.length < 2 ? 'ひとつが主役になって' : spread < 110 ? 'ぎゅっと集まって' : spread > 190 ? 'ひろびろと広がって' : 'ほどよい間をとって';
+    return `${shape}、色の面積は「${top(cols)}」が広めだね。${dens}、重心は${side ? side + '寄り' : 'まんなかあたり'}にあるよ。`;
+  }
+
+  function render() {
+    const layer = $('#layer'), guide = $('#guide'), bar = $('#bar'), com = $('#comment');
+    if (!layer || !guide) return;
+    if (!S.items[sel]) sel = -1;
+    const shade = S.guide === 'ichi' ? [0,1,2,3,4,5,6,7,8].filter(n => n%2 === 0).map(n => `<rect x="${40+(n%3)*173.3}" y="${40+Math.floor(n/3)*173.3}" width="173.3" height="173.3" fill="#d8bd8a" opacity=".45"/>`).join('') : '';
+    guide.innerHTML = S.show && G[S.guide][1] ? shade + p(G[S.guide][1],'none','#80603a',5) : '';
+    layer.innerHTML = S.items.map((i,n) => `<g data-i="${n}" transform="${tf(i)}" tabindex="0" role="button" aria-label="${P[i.t].n}${n===sel?'（選択中）':''}">${c(0,0,P[i.t].r,'transparent')}${P[i.t].g}${n===sel?`<circle class="ui" r="${P[i.t].r}" fill="none" stroke="#14448a" stroke-width="5" stroke-dasharray="10 7"/>`:''}</g>`).join('');
+    if (bar) bar.hidden = sel < 0;
+    if (sel >= 0 && $('#mean')) { const q = P[S.items[sel].t]; $('#mean').textContent = `${q.n}（${q.s}・${Object.keys(q.col).join('／')}）：${q.m}`; }
+    if (com) com.textContent = observe();
+    $$('#guides button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === S.guide));
+    const sh = $('#show'); if (sh) sh.setAttribute('aria-pressed', S.show);
+    $$('#undo,[data-a=undo]').forEach(b => b.disabled = !H.length);
+  }
+  const commit = () => { save(); render(); };
+  const undo = () => { if (!H.length) return; S.items = JSON.parse(H.pop()); sel = -1; commit(); };
+
+  function add(item) {
+    if (S.items.length >= 60) return toast('器に置けるのは60個までです。');
+    snap(); S.items.push(item); sel = S.items.length - 1; commit();
+  }
+  function act(a) {
+    if (a === 'undo') return undo();
+    const i = S.items[sel];
+    if (!i) return;
+    if (a === 'copy') return add({...i, x: clamp(i.x+30,50,550), y: clamp(i.y+30,50,550)});
+    snap();
+    if (a === 'left') i.r = (i.r + 345) % 360;
+    if (a === 'right') i.r = (i.r + 15) % 360;
+    if (a === 'big') i.s = Math.min(2.5, i.s + .15);
+    if (a === 'small') i.s = Math.max(.4, i.s - .15);
+    if (a === 'del') { S.items.splice(sel,1); sel = -1; }
+    if (a === 'front') { S.items.push(...S.items.splice(sel,1)); sel = S.items.length - 1; }
+    if (a === 'rear') { S.items.unshift(...S.items.splice(sel,1)); sel = 0; }
+    commit();
+  }
+
+  const parts = $('#parts'), guides = $('#guides'), svg = $('#svg');
+  if (parts) Object.entries(P).forEach(([t,q]) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<svg viewBox="-60 -55 120 110" aria-hidden="true">${q.g}</svg>${q.n}`;
+    b.onclick = () => { const n = S.items.length; add({t, x: 300+(n%5-2)*45, y: 300+(n%3-1)*80, s: 1, r: 0}); };
+    parts.appendChild(b);
+  });
+  if (guides) Object.entries(G).forEach(([k,v]) => {
+    const b = document.createElement('button');
+    b.textContent = v[0]; b.dataset.g = k;
+    b.onclick = () => { S.guide = k; S.show = true; commit(); };
+    guides.appendChild(b);
+  });
+
+  const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  if (svg) {
+    svg.addEventListener('pointerdown', e => {
+      if (drag) return;
+      const g = e.target.closest('[data-i]');
+      sel = g ? Number(g.dataset.i) : -1;
+      render();
+      if (sel < 0) return;
+      const q = point(e), i = S.items[sel];
+      drag = {id: e.pointerId, dx: i.x-q.x, dy: i.y-q.y, x: q.x, y: q.y, moved: false};
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const q = point(e), i = S.items[sel];
+      if (!i || (!drag.moved && Math.hypot(q.x-drag.x, q.y-drag.y) < 5)) return;
+      if (!drag.moved) { snap(); drag.moved = true; }
+      i.x = clamp(q.x+drag.dx, 50, 550); i.y = clamp(q.y+drag.dy, 50, 550);
+      const g = svg.querySelector(`[data-i="${sel}"]`);
+      if (g) g.setAttribute('transform', tf(i));
+    });
+    const end = () => { if (drag && drag.moved) commit(); drag = null; };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('keydown', e => {
+      const g = e.target.closest('[data-i]');
+      if (!g) return;
+      const mv = {ArrowLeft:[-10,0], ArrowRight:[10,0], ArrowUp:[0,-10], ArrowDown:[0,10]}[e.key];
+      if (!mv && !['Enter',' ','Delete','Backspace'].includes(e.key)) return;
+      e.preventDefault();
+      sel = Number(g.dataset.i);
+      if (mv) { snap(); const i = S.items[sel]; i.x = clamp(i.x+mv[0],50,550); i.y = clamp(i.y+mv[1],50,550); commit(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') act('del');
+      else render();
+      const f = svg.querySelector(`[data-i="${sel}"]`); if (f) f.focus();
+    });
+  }
+  $$('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+  on('#undo','click', undo);
+  on('#show','click', () => { S.show = !S.show; commit(); });
+  on('#clear','click', () => { if (S.items.length && confirm('器を空にしますか？（1つ戻すで戻せます）')) { snap(); S.items = []; sel = -1; commit(); } });
+  const view = play => { $('#home').hidden = play; $('#play').hidden = !play; scrollTo(0,0); };
+  on('#winter','click', () => view(true));
+  on('#back','click', () => view(false));
+  ['why','who','how'].forEach(k => {
+    const e = $('#'+k);
+    if (e) { e.value = S.memo[k]; e.oninput = () => { S.memo[k] = e.value; save(); }; }
+  });
+
+  on('#png','click', () => {
+    let url = '';
+    const fail = () => { if (url) URL.revokeObjectURL(url); toast('画像を作れませんでした。もう一度お試しください。'); };
+    try {
+      const node = svg.cloneNode(true);
+      node.querySelectorAll('.ui').forEach(e => e.remove());
+      node.setAttribute('width', 1200); node.setAttribute('height', 1200);
+      url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(node)], {type:'image/svg+xml;charset=utf-8'}));
+      const img = new Image();
+      img.onerror = fail;
+      img.onload = () => {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = cv.height = 1200;
+          cv.getContext('2d').drawImage(img, 0, 0, 1200, 1200);
+          cv.toBlob(blob => {
+            URL.revokeObjectURL(url); img.onload = img.onerror = null; cv.width = cv.height = 0;
+            if (!blob) return fail();
+            const a = document.createElement('a'), out = URL.createObjectURL(blob);
+            a.href = out; a.download = 'katachi-to-iroto.png';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(out), 10000);
+            toast('画像を書き出しました。');
+          }, 'image/png');
+        } catch (e) { fail(); }
+      };
+      img.src = url;
+    } catch (e) { fail(); }
+  });
+
+  function apply() {
+    document.documentElement.dataset.theme = S.theme;
+    document.documentElement.dataset.font = S.font;
+    $$('[data-k]').forEach(b => b.setAttribute('aria-pressed', S[b.dataset.k] === b.dataset.v));
+    const t = $('#passState'); if (t) t.textContent = 'パスコードロック：' + (S.pass ? 'オン' : 'オフ');
+  }
+  $$('[data-k]').forEach(b => b.onclick = () => { S[b.dataset.k] = b.dataset.v; save(); apply(); });
+  const open = s => { const d = $(s); if (!d) return; if (d.showModal) d.showModal(); else d.setAttribute('open',''); };
+  on('#helpBtn','click', () => open('#help'));
+  on('#setBtn','click', () => open('#set'));
+  on('#passOn','click', () => {
+    const e = $('#newPass');
+    if (!/^\d{4}$/.test(e.value)) return alert('数字4けたで入力してください。');
+    S.pass = e.value; e.value = ''; save(); apply(); alert('パスコードを設定しました。');
+  });
+  on('#passOff','click', () => { S.pass = ''; save(); apply(); });
+  const wipe = () => {
+    if (!confirm('配置・メモ・設定・パスコードをすべて消します。よろしいですか？')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  };
+  on('#wipe','click', wipe);
+  on('#forgot','click', wipe);
+
+  const lock = on => { $('#lock').hidden = !on; $$('header,main,footer').forEach(e => e.inert = on); };
+  const tryOpen = () => { if ($('#pass').value === S.pass) lock(false); else { $('#pass').value = ''; toast('パスコードがちがいます。'); } };
+  on('#unlock','click', tryOpen);
+  on('#pass','keydown', e => { if (e.key === 'Enter') tryOpen(); });
+  if (S.pass) lock(true);
+
+  let prompter = null;
+  const closePwa = () => { $('#pwa').classList.remove('show'); S.pwaClosed = true; save(); };
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); prompter = e;
+    if (!S.pwaClosed) $('#pwa').classList.add('show');
+  });
+  on('#later','click', closePwa);
+  on('#install','click', async () => {
+    try { if (prompter) await prompter.prompt(); } catch (e) {}
+    prompter = null; closePwa();
+  });
+
+  apply(); render();
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {}
+});
+</script>
+<footer style="text-align: center; font-size: 0.75rem; color: #888; margin-top: 3rem; padding: 1rem 0.5rem; line-height: 1.5;">
+  <p style="margin-bottom: 0.5rem;">【ご利用について】</p>
+  <p style="margin-bottom: 0.5rem;">本アプリの利用に伴うトラブルやデータ損失等について、開発者は一切の責任を負いかねます。</p>
+  <p style="margin-bottom: 0.5rem;">ご意見・不具合のご報告は X（<a href="https://x.com/lblt_labo" target="_blank" rel="noopener" style="color: #666; text-decoration: underline;">@lblt_labo</a>）までお願いいたします。</p>
+  <p style="margin-top: 0.5rem;"><a href="https://ofuse.me/lbltlabo/letter" target="_blank" rel="noopener noreferrer" style="color: #666; text-decoration: underline;">☕️ 開発者を応援する / メッセージを送る</a></p>
+</footer>
+</body>
+</html>

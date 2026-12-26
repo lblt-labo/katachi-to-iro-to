@@ -14,41 +14,46 @@
 <meta name="twitter:title" content="かたちといろと">
 <meta name="twitter:description" content="かざってならべて、「なんで？」をみつけるアプリ">
 <meta name="twitter:image" content="./ogp.png">
-<meta name="theme-color" content="#dce6d6">
+<meta name="theme-color" content="#eef0ec">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-:root{--bg:#dce6d6;--card:#f8faf4;--ink:#243027;--line:#4d604f;--acc:#2f5d62;--on:#fff;--f:'BIZ UDPGothic','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',sans-serif}
-[data-theme=dark]{--bg:#19211b;--card:#26312a;--ink:#f2f5ee;--line:#a9bcaa;--acc:#f0d58a;--on:#1c1a10;color-scheme:dark}
+:root{--bg:#eef0ec;--card:#f7f8f5;--ink:#222a25;--line:#7b857d;--rule:#c5ccc4;--acc:#2f4f4a;--on:#fff;--f:'BIZ UDPGothic','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',sans-serif}
+[data-theme=dark]{--bg:#181c1a;--card:#212623;--ink:#eef1ec;--line:#8f9b92;--rule:#3b443e;--acc:#cfe0d6;--on:#14201a;color-scheme:dark}
 [data-font=mincho]{--f:'BIZ UDPMincho','Hiragino Mincho ProN','Yu Mincho','MS PMincho',serif}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:600px;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.6}
+body{margin:0 auto;max-width:600px;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.85;letter-spacing:.02em}
 [hidden]{display:none!important}
 button,input,textarea{font:inherit;color:inherit}
-button{min-width:44px;min-height:44px;padding:4px 10px;border:2px solid var(--line);border-radius:14px 12px 16px 12px;background:var(--card);cursor:pointer}
+button{min-width:44px;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
 button[aria-pressed=true]{background:var(--acc);color:var(--on)}
 button[aria-pressed=true]::before{content:"✓ "}
 button:disabled{opacity:.55;border-style:dashed;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{display:flex;gap:6px;align-items:center;padding:8px 0}
+header{display:flex;gap:8px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);margin-bottom:20px}
+header button{border:0}
 h1{flex:1;font-size:1.25rem;margin:0;line-height:1.3}
 h1 small{display:block;font-size:.7rem;font-weight:normal}
-h2{font-size:1.1rem}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.doors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.doors button{aspect-ratio:4/5;font-size:1.05rem;border-width:3px;border-radius:20px 20px 12px 12px}
-.doors b{display:block;font-size:3rem}
+h2{font-size:1rem;margin:24px 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.doors{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:62vh;min-height:360px}
+.doors button{border:0;border-radius:0;font-size:1rem}
+.doors button:nth-child(odd){border-right:1px solid var(--line)}
+.doors button:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.doors button:disabled{opacity:.7}
+.doors b{display:block;font-size:1.8rem;font-weight:normal}
 #svg{width:100%;display:block;touch-action:none;user-select:none}
 #parts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #parts button{font-size:.8rem;padding:4px}
 #parts svg{display:block;width:44px;height:36px;margin:auto}
-#bar{position:sticky;bottom:env(safe-area-inset-bottom);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;z-index:2}
+#bar{position:sticky;bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);padding:8px 0;z-index:2}
 #bar .row{margin:4px 0 0;gap:4px}
-.sheet,dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:14px}
+.sheet{border-top:1px solid var(--rule);margin-top:32px;padding:8px 0}
+dialog,#pwa,#toast{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}
 dialog{width:min(92vw,480px);max-height:85vh}
 dialog::backdrop{background:#0008}
-textarea,input{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px;min-height:44px}
-label{display:block;margin-top:10px}
+textarea,input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:44px}
+label{display:block;margin-top:20px}
 #lock{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px;gap:10px}
 #pwa{position:fixed;left:8px;right:8px;bottom:env(safe-area-inset-bottom);max-width:580px;margin:auto;z-index:10;transform:translateY(150%);visibility:hidden;transition:.4s}
 #pwa.show{transform:none;visibility:visible}
@@ -66,12 +71,12 @@ footer,footer p,footer a{color:var(--ink)!important}
 </header>
 <main>
   <section id="home">
-    <h2>どの扉をあける？</h2>
+    <h2>扉を選んでください</h2>
     <div class="doors">
       <button disabled><b aria-hidden="true">🌸</b>春<br>お花見弁当<br>（準備中）</button>
       <button disabled><b aria-hidden="true">🍨</b>夏<br>パフェ<br>（準備中）</button>
       <button disabled><b aria-hidden="true">🌕</b>秋<br>お月見だんご<br>（準備中）</button>
-      <button id="winter"><b aria-hidden="true">❄️</b>冬<br>おせち（1段重）<br>あそべるよ ▶</button>
+      <button id="winter"><b aria-hidden="true">❄️</b>冬<br>おせち（1段重）<br>開けます</button>
     </div>
   </section>
   <section id="play" hidden>
@@ -79,28 +84,28 @@ footer,footer p,footer a{color:var(--ink)!important}
     <div class="row" id="guides" role="group" aria-label="仕切りの種類"></div>
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="group" aria-label="おせちの器">
       <rect width="600" height="600" rx="48" fill="#3a1f1c"/>
-      <rect x="18" y="18" width="564" height="564" rx="34" fill="none" stroke="#d9b45b" stroke-width="5"/>
+      <rect x="18" y="18" width="564" height="564" rx="34" fill="none" stroke="#b9a26a" stroke-width="2"/>
       <rect x="40" y="40" width="520" height="520" rx="18" fill="#f3e3c3"/>
       <g id="guide"></g><g id="layer"></g>
     </svg>
-    <p>タップで追加、ドラッグで移動できます。</p>
+    <p>タップで追加し、ドラッグで移動できます。</p>
     <div id="parts"></div>
     <div id="bar" hidden>
       <div id="mean" aria-live="polite"></div>
       <div class="row">
-        <button data-a="left">↺回転</button><button data-a="right">↻回転</button>
-        <button data-a="big">＋大</button><button data-a="small">－小</button>
+        <button data-s="0.75">小</button><button data-s="1">中</button><button data-s="1.35">大</button>
+        <button data-a="left">↺15°</button><button data-a="right">↻15°</button><button data-a="zero">0°に戻す</button>
         <button data-a="front">前面へ</button><button data-a="rear">背面へ</button>
         <button data-a="copy">複製</button><button data-a="del">削除</button><button data-a="undo">↩戻す</button>
       </div>
     </div>
-    <div class="sheet" style="margin-top:12px">
-      <h2>みて、かんじて、ふりかえる</h2>
+    <div class="sheet">
+      <h2>鑑賞とふりかえり</h2>
       <p id="comment" aria-live="polite"></p>
-      <p>書かなくてもOK。キーボードのマイクで声でも入力できます。</p>
-      <label>なんで？（どうしてそこにおいた？）<textarea id="why" rows="2" maxlength="500"></textarea></label>
-      <label>だれのため？（よろこんでほしい人は？）<textarea id="who" rows="2" maxlength="500"></textarea></label>
-      <label>どうならべる？（次にためしたいことは？）<textarea id="how" rows="2" maxlength="500"></textarea></label>
+      <p>記入は任意です。キーボードのマイクから音声でも入力できます。</p>
+      <label>なんで？（そこに置いた理由）<textarea id="why" rows="2" maxlength="500"></textarea></label>
+      <label>だれのため？（届けたい相手）<textarea id="who" rows="2" maxlength="500"></textarea></label>
+      <label>どうならべる？（次に試したいこと）<textarea id="how" rows="2" maxlength="500"></textarea></label>
       <div class="row"><button id="png">🖼 画像を保存</button><button id="clear">器を空にする</button></div>
     </div>
   </section>
@@ -109,12 +114,12 @@ footer,footer p,footer a{color:var(--ink)!important}
 <dialog id="help" aria-label="使い方">
   <h2>使い方</h2>
   <ol>
-    <li>「冬」の扉をひらき、たべものをタップして器におきます。</li>
-    <li>ドラッグで動かし、選ぶと下のバーで回転・大きさ・重なりを変えられます。</li>
-    <li>仕切りはならべ方のヒントです。どこにおいても大丈夫。</li>
+    <li>「冬」の扉をひらき、料理をタップして器に置きます。</li>
+    <li>ドラッグで動かし、選ぶと下のバーでサイズ・回転・重なりを変えられます。</li>
+    <li>仕切りはならべ方のヒントです。どこに置いてもかまいません。</li>
     <li>観察コメントを読み、「なんで？」をメモしてみましょう。点数はありません。</li>
   </ol>
-  <p>キーボード：Tabでたべものを選び、Enterで決定、矢印で移動、Deleteで削除。</p>
+  <p>キーボード：Tabで料理を選び、Enterで決定、矢印で移動、Deleteで削除。</p>
   <p>ホーム画面への追加：iPhoneはSafariの共有ボタンから「ホーム画面に追加」。</p>
   <form method="dialog"><button>とじる</button></form>
 </dialog>
@@ -133,10 +138,10 @@ footer,footer p,footer a{color:var(--ink)!important}
   <button id="unlock">ひらく</button>
   <button id="forgot">忘れたとき（全データを消す）</button>
 </div>
-<div id="pwa" class="sheet">ホーム画面に追加してアプリとして使えます。
+<div id="pwa">ホーム画面に追加してアプリとして使えます。
   <div class="row"><button id="install">追加する</button><button id="later">とじる</button></div>
 </div>
-<div id="toast" class="sheet" role="status"></div>
+<div id="toast" role="status"></div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -148,20 +153,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
   const p = (d, f, s = 'none', w = 0) => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
   const P = {
-    mame: {n:'黒豆', s:'まる', col:{こい:1}, area:2800, r:40, m:'まめに元気に働けるように',
+    mame: {n:'黒豆', s:'まる', f:'まる', col:{こい:1}, area:2800, r:40, m:'まめに元気に働けるように',
       g: c(0,0,30,'#2b2028') + p('M-17 -9Q-11 -21 3 -20','none','#b9a6bd',5)},
-    date: {n:'伊達巻', s:'まる', col:{あかるい:1}, area:6400, r:52, m:'学業成就・知識の象徴',
+    date: {n:'伊達巻', s:'まる/ながい', f:'まる', col:{あかるい:1}, area:6400, r:52, m:'学業成就・知識の象徴',
       g: c(0,0,45,'#efb63e') + p('M0 0q10-8 14 4q0 18-20 14q-20-8-12-28q14-22 38-8q20 18 8 40q-16 24-48 12','none','#9a5a16',7)},
-    kama: {n:'紅白かまぼこ', s:'半円', col:{あか:.5, しろ:.5}, area:4600, r:60, m:'日の出・清らかさ',
+    kama: {n:'紅白かまぼこ', s:'半円', f:'半円', col:{あか:.5, しろ:.5}, area:4600, r:60, m:'日の出・清らかさ',
       g: p('M-55 25A55 55 0 0 1 55 25Z','#c32f45','#7c1f2e',3) + p('M-40 25A40 40 0 0 1 40 25Z','#fffdf6') + p('M-55 29H55','none','#a97c48',8)},
-    ebi: {n:'海老', s:'曲線', col:{あか:1}, area:5200, r:60, m:'腰が曲がるまで長生き',
+    ebi: {n:'海老', s:'ながい/曲線', f:'曲線', col:{あか:1}, area:5200, r:60, m:'腰が曲がるまで長生き',
       g: p('M28 30C-48 48-60-38 16-32','none','#d94b2b',26) + p('M-24 24l12-20M-35-2l24-4M-18-30l8 22','none','#ffd1b8',5) + p('M24 30l26-16-6 18 10 16Z','#b92f22') + c(20,-34,4,'#222') + p('M24-40Q42-55 54-30','none','#b92f22',3)},
-    kuri: {n:'栗きんとん', s:'まる', col:{あかるい:1}, area:7000, r:55, m:'黄金・財運',
+    kuri: {n:'栗きんとん', s:'まる/塊', f:'まる', col:{あかるい:1}, area:7000, r:55, m:'黄金・財運',
       g: p('M-46 8C-52-22-24-30-12-42C8-54 22-30 40-24C60-6 48 34 18 38C-12 50-44 34-46 8Z','#f2c230','#a97910',3) + p('M-24 8q2-30 26-18q16 24-6 28q-16 2-20-10Z','#d9901c') + c(22,10,13,'#e8a621')},
-    namasu: {n:'なます', s:'線', col:{あか:.4, しろ:.6}, area:3600, r:55, m:'お祝いの水引',
+    namasu: {n:'なます', s:'細長/線', f:'線', col:{あか:.4, しろ:.6}, area:3600, r:55, m:'お祝いの水引',
       g: [-22,-8,6,20].map((y,i) => p(`M-45 ${y}q22-16 45 0t45 0`,'none','#665c50',10) + p(`M-45 ${y}q22-16 45 0t45 0`,'none',i%2?'#e0562f':'#fffdf4',7)).join('')},
-    ha: {n:'葉もの', s:'葉', col:{みどり:1}, area:3900, r:55, m:'難を転ずる・彩り',
-      g: p('M-52 0Q0-52 52 0Q0 52-52 0Z','#34734a','#1d4a2d',3) + p('M-52 0H40M-18 0l18-18M-18 0l18 18M8 0l18-14M8 0l18 14','none','#d6ebc2',3)}
+    kazu: {n:'数の子', s:'細長/粒', f:'粒', col:{あかるい:1}, area:3600, r:55, m:'子孫繁栄',
+      g: p('M-52 8C-42-18 8-28 50-12C58 2 36 18 6 20C-24 24-48 22-52 8Z','#efca55','#8f6c14',3) + [-32,-18,-4,10,24,37].map((x,i) => c(x,-4+i%2*3,4,'#fbe69a') + c(x-5,9-i%2*3,4,'#fbe69a')).join('')},
+    tazu: {n:'田作り', s:'ながい/曲線', f:'曲線', col:{こい:1}, area:3000, r:52, m:'五穀豊穣・豊作祈願',
+      g: [[-4,-22,8],[4,0,-10],[-6,22,6]].map(([x,y,a]) => `<g transform="translate(${x} ${y}) rotate(${a})">${p('M-34 2Q0-14 30 2','none','#5a351b',11)}${p('M28 2l18-9-3 11 3 9Z','#5a351b')}${c(-28,-1,3,'#f6e6c4')}</g>`).join('')}
   };
   const G = {
     none: ['仕切りなし', ''],
@@ -178,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
     S = Object.assign(S, d);
     S.items = (Array.isArray(S.items) ? S.items : []).filter(i => i && P[i.t] && [i.x,i.y,i.s,i.r].every(Number.isFinite));
+    S.items.forEach(i => { i.s = [.75,1,1.35].reduce((a,b) => Math.abs(b-i.s) < Math.abs(a-i.s) ? b : a); i.r = ((Math.round(i.r/15)*15) % 360 + 360) % 360; });
     S.memo = Object.assign(fresh().memo, S.memo);
     if (!G[S.guide]) S.guide = 'ta';
   } catch (e) { S = fresh(); }
@@ -191,22 +199,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function observe() {
     const a = S.items;
-    if (!a.length) return 'まずは、たべものをひとつおいてみよう。';
+    if (!a.length) return '料理を一つ置くと、観察コメントが表示されます。';
     const shapes = {}, cols = {};
     let total = 0, x = 0, y = 0;
     a.forEach(i => {
       const q = P[i.t], w = q.area * i.s * i.s;
-      shapes[q.s] = (shapes[q.s] || 0) + 1;
+      shapes[q.f] = (shapes[q.f] || 0) + 1;
       Object.entries(q.col).forEach(([k,v]) => cols[k] = (cols[k] || 0) + w * v);
       total += w; x += i.x * w; y += i.y * w;
     });
     x /= total; y /= total;
     const top = o => Object.keys(o).sort((m,n) => o[n] - o[m])[0];
-    const shape = Object.keys(shapes).length > 2 ? 'いろいろなかたちが出会っていて' : `「${top(shapes)}」のかたちがよく見えて`;
+    const shape = Object.keys(shapes).length > 2 ? 'いろいろなかたちが組み合わされ' : `「${top(shapes)}」のかたちが目立ち`;
     const side = [x < 250 ? '左' : x > 350 ? '右' : '', y < 250 ? '上' : y > 350 ? '下' : ''].join('');
     const spread = a.reduce((n,i) => n + Math.hypot(i.x-x, i.y-y), 0) / a.length;
-    const dens = a.length < 2 ? 'ひとつが主役になって' : spread < 110 ? 'ぎゅっと集まって' : spread > 190 ? 'ひろびろと広がって' : 'ほどよい間をとって';
-    return `${shape}、色の面積は「${top(cols)}」が広めだね。${dens}、重心は${side ? side + '寄り' : 'まんなかあたり'}にあるよ。`;
+    const dens = a.length < 2 ? '一つが主役の配置で' : spread < 110 ? 'まとまりのある配置で' : spread > 190 ? '広がりのある配置で' : 'ほどよい間のある配置で';
+    return `${shape}、色の面積は「${top(cols)}」が広めです。${dens}、重心は${side ? side + '寄り' : '中央付近'}にあります。`;
   }
 
   function render() {
@@ -214,10 +222,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!layer || !guide) return;
     if (!S.items[sel]) sel = -1;
     const shade = S.guide === 'ichi' ? [0,1,2,3,4,5,6,7,8].filter(n => n%2 === 0).map(n => `<rect x="${40+(n%3)*173.3}" y="${40+Math.floor(n/3)*173.3}" width="173.3" height="173.3" fill="#d8bd8a" opacity=".45"/>`).join('') : '';
-    guide.innerHTML = S.show && G[S.guide][1] ? shade + p(G[S.guide][1],'none','#80603a',5) : '';
+    guide.innerHTML = S.show && G[S.guide][1] ? shade + p(G[S.guide][1],'none','#80603a',3) : '';
     layer.innerHTML = S.items.map((i,n) => `<g data-i="${n}" transform="${tf(i)}" tabindex="0" role="button" aria-label="${P[i.t].n}${n===sel?'（選択中）':''}">${c(0,0,P[i.t].r,'transparent')}${P[i.t].g}${n===sel?`<circle class="ui" r="${P[i.t].r}" fill="none" stroke="#14448a" stroke-width="5" stroke-dasharray="10 7"/>`:''}</g>`).join('');
     if (bar) bar.hidden = sel < 0;
-    if (sel >= 0 && $('#mean')) { const q = P[S.items[sel].t]; $('#mean').textContent = `${q.n}（${q.s}・${Object.keys(q.col).join('／')}）：${q.m}`; }
+    if (sel >= 0 && $('#mean')) { const q = P[S.items[sel].t]; $('#mean').textContent = `${q.n}（${q.s}・${Object.keys(q.col).join('／')}・${S.items[sel].r}°）：${q.m}`; $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.s) === S.items[sel].s)); }
     if (com) com.textContent = observe();
     $$('#guides button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === S.guide));
     const sh = $('#show'); if (sh) sh.setAttribute('aria-pressed', S.show);
@@ -238,8 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
     snap();
     if (a === 'left') i.r = (i.r + 345) % 360;
     if (a === 'right') i.r = (i.r + 15) % 360;
-    if (a === 'big') i.s = Math.min(2.5, i.s + .15);
-    if (a === 'small') i.s = Math.max(.4, i.s - .15);
+    if (a === 'zero') i.r = 0;
+    if (a.startsWith('size')) i.s = Number(a.slice(4));
     if (a === 'del') { S.items.splice(sel,1); sel = -1; }
     if (a === 'front') { S.items.push(...S.items.splice(sel,1)); sel = S.items.length - 1; }
     if (a === 'rear') { S.items.unshift(...S.items.splice(sel,1)); sel = 0; }
@@ -298,6 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   $$('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+  $$('[data-s]').forEach(b => b.onclick = () => act('size' + b.dataset.s));
   on('#undo','click', undo);
   on('#show','click', () => { S.show = !S.show; commit(); });
   on('#clear','click', () => { if (S.items.length && confirm('器を空にしますか？（1つ戻すで戻せます）')) { snap(); S.items = []; sel = -1; commit(); } });

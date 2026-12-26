@@ -61,6 +61,10 @@ label{display:block;margin-top:20px}
 #toast:empty{display:none}
 footer,footer p,footer a{color:var(--ink)!important}
 @media(prefers-reduced-motion:reduce){#pwa{transition:none}}
+.themes{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.themes li{border-bottom:1px solid var(--rule)}
+.themes button{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;text-align:left;border:0;border-radius:0;padding:20px 4px}
+.themes button:disabled{opacity:.75}
 </style>
 </head>
 <body>
@@ -72,15 +76,15 @@ footer,footer p,footer a{color:var(--ink)!important}
 <main>
   <section id="home">
     <h2>扉を選んでください</h2>
-    <div class="doors">
-      <button disabled><b aria-hidden="true">🌸</b>春<br>お花見弁当<br>（準備中）</button>
-      <button disabled><b aria-hidden="true">🍨</b>夏<br>パフェ<br>（準備中）</button>
-      <button disabled><b aria-hidden="true">🌕</b>秋<br>お月見だんご<br>（準備中）</button>
-      <button id="winter"><b aria-hidden="true">❄️</b>冬<br>おせち（1段重）<br>開けます</button>
-    </div>
+    <div class="doors" id="doors"></div>
+  </section>
+  <section id="list" hidden>
+    <div class="row"><button id="toHome">◀ 扉へ</button></div>
+    <h2 id="listTitle" tabindex="-1"></h2>
+    <ul class="themes" id="themes"></ul>
   </section>
   <section id="play" hidden>
-    <div class="row"><button id="back">◀ 扉へ</button><button id="undo">↩ 1つ戻す</button><button id="show">仕切りを表示</button></div>
+    <div class="row"><button id="back">◀ 一覧へ</button><button id="undo">↩ 1つ戻す</button><button id="show">仕切りを表示</button></div>
     <div class="row" id="guides" role="group" aria-label="仕切りの種類"></div>
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="group" aria-label="おせちの器">
       <rect width="600" height="600" rx="48" fill="#3a1f1c"/>
@@ -114,7 +118,7 @@ footer,footer p,footer a{color:var(--ink)!important}
 <dialog id="help" aria-label="使い方">
   <h2>使い方</h2>
   <ol>
-    <li>「冬」の扉をひらき、料理をタップして器に置きます。</li>
+    <li>季節の扉を開き、題材を選びます。「冬」の「おせち（1段重）」では、料理をタップして器に置きます。</li>
     <li>ドラッグで動かし、選ぶと下のバーでサイズ・回転・重なりを変えられます。</li>
     <li>仕切りはならべ方のヒントです。どこに置いてもかまいません。</li>
     <li>観察コメントを読み、「なんで？」をメモしてみましょう。点数はありません。</li>
@@ -310,9 +314,44 @@ document.addEventListener('DOMContentLoaded', () => {
   on('#undo','click', undo);
   on('#show','click', () => { S.show = !S.show; commit(); });
   on('#clear','click', () => { if (S.items.length && confirm('器を空にしますか？（1つ戻すで戻せます）')) { snap(); S.items = []; sel = -1; commit(); } });
-  const view = play => { $('#home').hidden = play; $('#play').hidden = !play; scrollTo(0,0); };
-  on('#winter','click', () => view(true));
-  on('#back','click', () => view(false));
+  // 題材の追加はここに追記します。play:true は、おせちのキャンバスを開きます。
+  const SEASONS = [{id:'spring', n:'春', icon:'🌸'}, {id:'summer', n:'夏', icon:'🍨'}, {id:'autumn', n:'秋', icon:'🌕'}, {id:'winter', n:'冬', icon:'❄️'}];
+  const THEMES = {
+    spring: [{n:'お花見弁当', status:'準備中'}, {n:'次の題材', status:'追加予定'}],
+    summer: [{n:'パフェ', status:'準備中'}, {n:'次の題材', status:'追加予定'}],
+    autumn: [{n:'お月見だんご', status:'準備中'}, {n:'次の題材', status:'追加予定'}],
+    winter: [{n:'おせち（1段重）', status:'開く ▶', play:true}, {n:'冬の箱詰め', status:'準備中'}, {n:'バレンタイン', status:'追加予定'}]
+  };
+  let season = 'winter';
+  const view = id => { ['home','list','play'].forEach(v => { const e = $('#'+v); if (e) e.hidden = v !== id; }); scrollTo(0,0); };
+  function showList(id) {
+    const s = SEASONS.find(v => v.id === id), ul = $('#themes'), title = $('#listTitle');
+    if (!s || !ul || !title) return;
+    season = id;
+    title.textContent = `${s.n}の題材`;
+    ul.textContent = '';
+    (THEMES[id] || []).forEach(t => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      const name = document.createElement('span'), state = document.createElement('small');
+      name.textContent = t.n; state.textContent = t.status;
+      b.append(name, state);
+      b.disabled = !t.play;
+      if (t.play) b.onclick = () => { view('play'); const back = $('#back'); if (back) back.focus(); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    view('list'); title.focus();
+  }
+  SEASONS.forEach(s => {
+    const box = $('#doors');
+    if (!box) return;
+    const b = document.createElement('button'), icon = document.createElement('b');
+    icon.textContent = s.icon; icon.setAttribute('aria-hidden','true');
+    b.append(icon, s.n);
+    b.onclick = () => showList(s.id);
+    box.appendChild(b);
+  });
+  on('#toHome','click', () => view('home'));
+  on('#back','click', () => showList(season));
   ['why','who','how'].forEach(k => {
     const e = $('#'+k);
     if (e) { e.value = S.memo[k]; e.oninput = () => { S.memo[k] = e.value; save(); }; }

@@ -109,12 +109,13 @@ footer,footer p,footer a{color:var(--ink)!important}
       </div>
     </div>
     <div class="sheet">
-      <h2>鑑賞とふりかえり</h2>
+      <h2>見えたことメモ</h2>
       <div class="obs">
-        <button type="button" id="obsBtn" aria-expanded="false" aria-controls="comment">👁 タップすると観察コメントを表示します</button>
+        <button type="button" id="obsBtn" aria-expanded="false" aria-controls="comment">👁 タップすると見えたことメモを表示します</button>
         <p id="comment" aria-live="polite" hidden></p>
       </div>
       <div class="memo">
+      <h2>鑑賞とふりかえり</h2>
       <p>記入は任意です。キーボードのマイクから音声でも入力できます。</p>
       <label>なんで？（そこに置いた理由）<textarea id="why" rows="2" maxlength="500"></textarea></label>
       <label>だれのため？（届けたい相手）<textarea id="who" rows="2" maxlength="500"></textarea></label>
@@ -131,7 +132,7 @@ footer,footer p,footer a{color:var(--ink)!important}
     <li>季節の扉を開き、題材を選びます。「冬」の「おせち（1段重）」では、料理をタップして器に置きます。</li>
     <li>ドラッグで動かし、選ぶと下のバーでサイズ・回転・重なりを変えられます。</li>
     <li>仕切りはならべ方のヒントです。どこに置いてもかまいません。</li>
-    <li>観察コメントは、枠をタップすると表示されます。「なんで？」のメモも残せます。点数はありません。</li>
+    <li>見えたことメモは、枠をタップすると表示されます。「なんで？」のメモも残せます。点数はありません。</li>
   </ol>
   <p>キーボード：Tabで料理を選び、Enterで決定、矢印で移動、Deleteで削除。</p>
   <p>ホーム画面への追加：iPhoneはSafariの共有ボタンから「ホーム画面に追加」。</p>
@@ -213,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function observe() {
     const a = S.items;
-    if (!a.length) return '料理を一つ置くと、観察コメントが表示されます。';
+    if (!a.length) return '料理を一つ置くと、見えたことメモが表示されます。';
     const shapes = {}, cols = {};
     let total = 0, x = 0, y = 0;
     a.forEach(i => {
@@ -338,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!b || !t) return;
     t.hidden = !open;
     b.setAttribute('aria-expanded', String(open));
-    b.textContent = open ? '✕ 観察コメントを隠す' : '👁 タップすると観察コメントを表示します';
+    b.textContent = open ? '✕ 見えたことメモを隠す' : '👁 タップすると見えたことメモを表示します';
   };
   on('#obsBtn','click', () => { const t = $('#comment'); if (t) setObs(t.hidden); });
   const view = id => { setObs(false); ['home','list','play'].forEach(v => { const e = $('#'+v); if (e) e.hidden = v !== id; }); scrollTo(0,0); };
